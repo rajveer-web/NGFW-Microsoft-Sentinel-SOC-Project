@@ -1,50 +1,73 @@
 
-flowchart TB
-    Internet(("Internet / Public Network"))
+# Azure Network Architecture
 
-    subgraph Azure["Microsoft Azure – Cyber Lab"]
-        direction TB
+## 1. Project Overview
 
-        subgraph External["External Network"]
-            WAN["CY-WAN<br/>10.1.0.0/24"]
-            LIGHT["CY-LIGHT<br/>10.1.99.0/24"]
-        end
+This document describes the Azure network architecture for the NGFW and Microsoft Sentinel SOC Monitoring Project.
 
-        FW["FortiGate NGFW<br/>FW01 / CY-FW01<br/>Port1: 10.1.0.4/24<br/>Port2: 10.1.200.4/24"]
+The environment uses Microsoft Azure, FortiGate Next-Generation Firewall (NGFW), Azure Bastion and virtual machines to build a secure cloud network.
 
-        subgraph DMZ["CY-DMZ – 10.1.200.0/24"]
-            WIN["Server 1<br/>10.1.200.5/24"]
-            UB["Server 2<br/>10.1.200.6/24"]
-            GW["DMZ Gateway<br/>10.1.200.1"]
-        end
+The objective is to protect internal servers, inspect network traffic and support security monitoring.
 
-        BASTION["Azure Bastion<br/>10.1.98.0/24"]
+## 2. Virtual Network Configuration
 
-        subgraph SOC["SOC Monitoring"]
-            LOG["Ubuntu Log Forwarder"]
-            LA["Log Analytics Workspace"]
-            SENT["Microsoft Sentinel"]
-        end
-    end
+| Configuration | Details |
+|---|---|
+| Virtual Network Name | Cyber Lab |
+| Address Space | 10.10.0.0/16 |
 
-    Internet --> WAN
-    Internet --> LIGHT
-    WAN --> FW
-    FW --> DMZ
+## 3. Subnet Configuration
 
-    BASTION --> WIN
-    BASTION --> UB
+| Subnet Name | IP Address Range | Purpose |
+|---|---|---|
+| CY_WAN | 10.10.0.0/24 | External firewall network |
+| CY_DMZ | 10.10.200.0/24 | Internal server network |
+| AzureBastionSubnet | 10.10.98.0/24 | Secure administrative access |
 
-    FW -. "Syslog / CEF" .-> LOG
-    LOG --> LA
-    LA --> SENT
+## 4. Network Components
 
-    classDef external fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-    classDef firewall fill:#fee2e2,stroke:#dc2626,color:#991b1b
-    classDef server fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef monitoring fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+### Azure Virtual Network
 
-    class WAN,LIGHT,BASTION external
-    class FW firewall
-    class WIN,UB,GW server
-    class LOG,LA,SENT monitoring
+Provides the private network infrastructure for the cybersecurity lab.
+
+### CY_WAN
+
+External-facing subnet used for the FortiGate firewall network interface.
+
+### CY_DMZ
+
+Internal subnet designed to host the protected Windows and Ubuntu servers.
+
+### Azure Bastion
+
+Provides secure administrative access to virtual machines without requiring public IP addresses on the servers.
+
+### FortiGate NGFW
+
+Provides network traffic inspection, firewall policies and intrusion prevention.
+
+## 5. Network Security Design
+
+- Separate external and internal network segments.
+- Protect internal servers using FortiGate.
+- Control network traffic through firewall policies.
+- Use Azure Bastion for administrative access.
+- Forward firewall security events to Microsoft Sentinel.
+
+## 6. Security Monitoring
+
+FortiGate security logs will be forwarded to a log collection environment.
+
+Microsoft Sentinel will be used to:
+
+- Collect security events.
+- Analyse firewall logs.
+- Identify suspicious network activity.
+- Generate security alerts.
+- Support incident investigation.
+
+## 7. Project Status
+
+Status: In Progress
+
+Network configuration and security monitoring details will be updated as the Azure environment is deployed and verified.
